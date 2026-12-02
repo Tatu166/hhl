@@ -1,0 +1,16 @@
+{
+  "_ohje": "Vasemmalla vanhan sivun kirjoitusasu, oikealla uudella sivulla näytettävä. Jos vasemmalla on ?-merkki, korjataan nimen osa; muuten koko nimen pitää täsmätä. Ensimmäiset rivit ovat arvauksia - tarkista.",
+  "korjaukset": {
+    "Pyh?j?rvi": "Pyhäjärvi",
+    "M?kinen": "Mäkinen",
+    "J?rvinen": "Järvinen",
+    "V-M M?kel": "V-M Mäkelä",
+    "Ven?l?inen": "Venäläinen",
+    "Mattelm?ki": "Mattelmäki",
+    "B?ckman": "Bäckman",
+    "Hyv?rinen": "Hyvärinen",
+    "T?rm?nen": "Törmänen",
+    "Pekka Pyykk": "Pekka Pyykkö",
+    "Jukka Pyykk": "Jukka Pyykkö"
+  }
+}
