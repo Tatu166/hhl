@@ -52,6 +52,14 @@ try {
   try { data.news = P.parseNews_(await hae('/cgi-bin/uutiset/print?joukkue=')); }
   catch { data.news = vanha?.news || []; }
 
+  // Joukkueiden pelaajaluettelot (myös pelaajat, joilla ei ole vielä pisteitä).
+  const joukkueet = [...new Set([...data.standings.map(s => s.team), ...data.matches.flatMap(m => [m.home, m.away])])].filter(Boolean);
+  data.rosters = {};
+  for (const j of joukkueet) {
+    try { data.rosters[j] = P.parseRoster_(await hae('/cgi-bin/jasenet/joukkue?joukkue=' + encodeURIComponent(j))); }
+    catch { data.rosters[j] = vanha?.rosters?.[j] || []; }
+  }
+
   if (!data.matches.length || !data.standings.length) {
     throw new Error('Vanhalta sivulta ei löytynyt otteluita tai sarjataulukkoa – sivun rakenne on ehkä muuttunut.');
   }
@@ -72,7 +80,7 @@ try {
   }
 
   data = P.applyFixes_(data, korjaukset);
-  const hash = createHash('md5').update(JSON.stringify([data.matches, data.standings, data.players, data.news])).digest('hex');
+  const hash = createHash('md5').update(JSON.stringify([data.matches, data.standings, data.players, data.news, data.rosters])).digest('hex');
   const muuttui = !vanha || vanha.hash !== hash || vanha.error;
   const vuorokausi = !vanha?.checkedAt || Date.now() - Date.parse(vanha.checkedAt) > 23 * 3600e3;
 

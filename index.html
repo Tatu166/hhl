@@ -82,7 +82,7 @@ td.n,th.n{text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}
 .kpis{display:flex;flex-wrap:wrap;gap:10px}.kpi{background:var(--ice);border-radius:10px;padding:10px 14px}.kpi b{display:block;font:800 26px "Barlow Condensed",sans-serif}
 .news article{padding:16px 0;border-bottom:1px solid var(--line)}.news article:last-child{border:0}
 footer{background:var(--ice);color:var(--mut);font-size:14px}
-.show-s{display:none}.empty{padding:28px;text-align:center;color:var(--mut)}
+.show-s{display:none}.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:var(--ice);color:var(--blue);font:700 12px/18px Barlow,sans-serif;vertical-align:1px}tr.sub td{background:var(--ice);font:700 14px Barlow,sans-serif;color:var(--mut);padding:6px 8px}.empty{padding:28px;text-align:center;color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.score{transition:color .4s}.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.hide-s{display:none}.show-s{display:block}nav{margin-left:0}}
 </style>
@@ -211,17 +211,29 @@ function vScorers(){
 function vTeams(){return `<section class="band"><div class="wrap"><h1 style="margin-bottom:18px">Joukkueet</h1>
   <div class="games">${D.teams.map(t=>{const s=D.standings.find(x=>x.team===t)||{};return `<a class="card tm" style="padding:18px;color:var(--ink)" href="#joukkue-${esc(slug(t))}">${badge(t,true)}<span><span class="cond" style="font-size:26px;display:block">${esc(t)}</span><span class="mut small">${s.rank?esc(s.rank)+'. sija · '+esc(s.points)+' p':''}</span></span></a>`}).join('')}</div></div></section>`}
 
+const ROLE={MV:'Maalivahti',P:'Puolustaja',H:'Hyökkääjä',C:'Kapteeni',A:'Varakapteeni',GM:'GM',TJ:'Joukkueenjohtaja'};
+const nkey=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
+function roster(t){
+  const stats=D.players.filter(p=>p.team===t),used=new Set();
+  const rows=((D.rosters||{})[t]||[]).map(([num,name,role])=>{const s=stats.find(p=>nkey(p.name)===nkey(name));if(s)used.add(s);
+    return {number:num,name,role,g:s?s.g:0,a:s?s.a:0,pts:s?s.pts:0,pim:s?s.pim:0}});
+  stats.filter(p=>!used.has(p)).forEach(p=>rows.push({number:p.number,name:p.name,role:'',g:p.g,a:p.a,pts:p.pts,pim:p.pim}));
+  return rows}
 function vTeam(sl){
   const t=D.teams.find(x=>slug(x)===sl);if(!t)return vNotFound();
   const s=D.standings.find(x=>x.team===t)||{},ms=D.matches.filter(m=>m.home===t||m.away===t);
-  const ps=D.players.filter(p=>p.team===t).sort(PS.pts[1]);
-  return `<section class="band ice"><div class="wrap"><div class="hero-team">${badge(t,true)}<div><h1>${esc(t)}</h1><div class="mut">${s.rank?esc(s.rank)+'. sija':''}</div></div></div>
+  const all=roster(t),gk=all.filter(p=>p.role==='MV'),sk=all.filter(p=>p.role!=='MV').sort((a,b)=>b.pts-a.pts||b.g-a.g||(+a.number||0)-(+b.number||0));
+  const tag=r=>r&&r!=='MV'?` <span class="tag" title="${esc(ROLE[r]||r)}">${esc(r)}</span>`:'';
+  const prow=p=>`<tr><td class="n mut">${esc(p.number)}</td><td><b>${esc(p.name)}</b>${tag(p.role)}</td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td><td class="n">${p.pim}</td></tr>`;
+  const sub=txt=>`<tr class="sub"><td colspan="6">${txt}</td></tr>`;
+  return `<section class="band ice"><div class="wrap"><div class="hero-team">${badge(t,true)}<div><h1>${esc(t)}</h1><div class="mut">${s.rank?esc(s.rank)+'. sija · ':''}${all.length} pelaajaa</div></div></div>
   <div class="kpis">${[['Pisteet',s.points],['Ottelut',s.gp],['Voitot',s.w],['Tasapelit',s.t],['Häviöt',s.l],['Maalit',s.gf!=null?s.gf+'–'+s.ga:'']].map(k=>`<div class="kpi"><span class="small mut">${k[0]}</span><b>${esc(k[1]??'–')}</b></div>`).join('')}</div>
   <p>${formChips(t,10)}</p></div></section>
-  <section class="band"><div class="wrap grid2"><div><h2>Ottelut</h2><div class="list">${ms.map(mrow).join('')}</div></div>
-  <div><h2>Pelaajat</h2><div class="card scroll"><table><thead><tr><th>Pelaaja</th><th class="n">M</th><th class="n">S</th><th class="n">P</th><th class="n">J</th></tr></thead><tbody>
-  ${ps.map(p=>`<tr><td><span class="mut small">#${esc(p.number)}</span> <b>${esc(p.name)}</b></td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td><td class="n">${p.pim}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Ei tilastoja vielä.</td></tr>'}
-  </tbody></table></div><p class="small mut">Pelaajat, joilla on pisteitä tai jäähyjä.</p></div></div></section>`}
+  <section class="band"><div class="wrap grid2"><div><h2>Pelaajat</h2><div class="card scroll"><table><thead><tr><th class="n">#</th><th>Pelaaja</th><th class="n">M</th><th class="n">S</th><th class="n">P</th><th class="n">J</th></tr></thead><tbody>
+  ${gk.length?sub('Maalivahdit')+gk.map(prow).join(''):''}${sk.length?sub('Kenttäpelaajat')+sk.map(prow).join(''):''}
+  ${all.length?'':'<tr><td colspan="6" class="empty">Pelaajaluetteloa ei ole vielä.</td></tr>'}
+  </tbody></table></div><p class="small mut">M = maalit, S = syötöt, P = pisteet, J = jäähyminuutit. C = kapteeni, A = varakapteeni.</p></div>
+  <div><h2>Ottelut</h2><div class="list">${ms.map(mrow).join('')}</div></div></div></section>`}
 
 function vMatch(id){
   const m=D.matches.find(x=>String(x.id)===id);if(!m)return vNotFound();

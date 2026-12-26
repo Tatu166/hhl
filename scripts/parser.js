@@ -191,6 +191,23 @@ function parseNews_(html) {
   return out.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
 }
 
+
+/* ---------- Joukkueen pelaajat: /cgi-bin/jasenet/joukkue?joukkue=X ---------- */
+// Tiivis muoto: [numero, nimi, rooli]  (rooli: MV = maalivahti, P = puolustaja, H = hyökkääjä)
+function parseRoster_(html) {
+  var t = innerTables_(html).filter(function (t) {
+    return t.rows.length && t.rows[0][0] && t.rows[0][0].text === 'Numero' &&
+      t.rows[0].some(function (c) { return c.text === 'Rooli'; });
+  })[0];
+  if (!t) return [];
+  var H = headerIndex_(t.rows[0]);
+  return t.rows.slice(1).map(function (row) {
+    var name = row[H['pelaaja']] ? row[H['pelaaja']].text.replace(/\s+/g, ' ').trim() : '';
+    if (!name) return null;
+    return [row[H['numero']] ? row[H['numero']].text : '', name, row[H['rooli']] ? row[H['rooli']].text.toUpperCase() : ''];
+  }).filter(Boolean);
+}
+
 /**
  * Nimikorjaukset: { "Pyh?j?rvi": "Pyhäjärvi", "Pekka Pyykk": "Pekka Pyykkö" }
  * - Jos korjattava sisältää kysymysmerkin, se korvataan missä tahansa tekstin osassa.
@@ -219,5 +236,5 @@ function applyFixes_(obj, fixes) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { parseMatches_, parseStandings_, parsePlayers_, parseMatchStats_, parseNews_, applyFixes_ };
+  module.exports = { parseMatches_, parseStandings_, parsePlayers_, parseMatchStats_, parseNews_, parseRoster_, applyFixes_ };
 }
