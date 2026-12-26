@@ -14,6 +14,8 @@
  * päivitys (.github/workflows/paivita.yml) pitää ajan tasalla. */
 window.HHL_DATA_URL = 'data.json';
 /* Joukkueiden logot kansiossa logot/. Uuden logon voi lisätä tähän: 'joukkueen-nimi': 'logot/tiedosto.png' */
+/* Joukkueiden värit, kun logoa ei ole: [tausta, teksti, reunus] */
+window.HHL_COLORS = { 'ylakiwa': ['#0b4ea2', '#ffffff', '#ffffff'], 'ht-cream': ['#ffd23f', '#111111', '#111111'] };
 window.HHL_LOGOS = window.HHL_LOGOS || { 'devils': 'logot/devils.png', 'hopoki': 'logot/hopoki.png', 'wbnb': 'logot/wbnb.png', 'old-roosters': 'logot/old-roosters.png' };
 </script>
 <style>
@@ -136,7 +138,9 @@ function color(t){const i=D?D.teams.slice().sort().indexOf(t):-1;if(i>=0)return 
 function initials(t){const w=String(t).split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:String(t).slice(0,3)).toUpperCase()}
 function badge(t,big){const l=(window.HHL_LOGOS||{})[slug(t)];
   if(l)return `<span class="badge logo${big?' big':''}" aria-hidden="true"><img src="${esc(l)}" alt="" loading="lazy"></span>`;
-  return `<span class="badge${big?' big':''}" style="--c:${color(t)}" aria-hidden="true">${esc(initials(t))}</span>`}
+  const st=(window.HHL_COLORS||{})[slug(t)];
+  const css=st?`--c:${st[0]};color:${st[1]};box-shadow:inset 0 0 0 3px ${st[2]||st[1]}`:`--c:${color(t)}`;
+  return `<span class="badge${big?' big':''}" style="${css}" aria-hidden="true">${esc(initials(t))}</span>`}
 function team(t){return `<a class="tm" href="#joukkue-${esc(slug(t))}">${badge(t)}<span>${esc(t)}</span></a>`}
 const WD=['Su','Ma','Ti','Ke','To','Pe','La'];
 function pdate(m,long){if(!m.date)return'';const[y,mo,da]=m.date.split('-').map(Number);const d=new Date(y,mo-1,da);
