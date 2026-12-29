@@ -8,7 +8,7 @@
 <meta name="description" content="Hollola Hockey Liigan otteluohjelma, tulokset, sarjatilanne ja pistepörssi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
 <script>
 /* Tulokset luetaan tiedostosta data.json, jota GitHubin ajastettu
  * päivitys (.github/workflows/paivita.yml) pitää ajan tasalla. */
@@ -36,9 +36,9 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 header{background:var(--blue);color:#fff;border-bottom:6px solid var(--red)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:12px;color:#fff;font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:1px}.brand:hover{text-decoration:none}.brand img{height:64px;width:auto;display:block}@media(max-width:600px){.brand{font-size:36px}.brand img{height:50px}}
-.brand:hover{text-decoration:none}.brand small{font:500 16px/1.2 Barlow,sans-serif;letter-spacing:0;opacity:.9;margin-left:-2px;align-self:center}
-nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:1px}.brand:hover{text-decoration:none}.brand img{height:64px;width:auto;display:block}@media(max-width:600px){.brand{font-size:28px;gap:8px}.brand img{height:44px}}
+.brand:hover{text-decoration:none}.brand .bt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.brand .bn{font:800 clamp(20px,3.2vw,34px)/1.05 Montserrat,Barlow,sans-serif;letter-spacing:0;white-space:nowrap}.brand .bs{display:flex;align-items:center;gap:8px;font:800 clamp(16px,2vw,22px)/1 Montserrat,Barlow,sans-serif;letter-spacing:0}.brand .bs svg{flex:1;height:14px;min-width:40px;max-width:360px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}header .brand{flex:1 1 100%}nav{margin-left:0}
 nav a{color:#fff;padding:10px 12px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a:hover{background:rgba(255,255,255,.14);text-decoration:none}nav a.on{background:#fff;color:var(--blue)}
 .alert{background:#fff3cd;color:#5c4400;padding:10px max(5vw,16px);font-size:15px}
@@ -85,11 +85,12 @@ footer{background:var(--ice);color:var(--mut);font-size:14px}
 .show-s{display:none}.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:var(--ice);color:var(--blue);font:700 12px/18px Barlow,sans-serif;vertical-align:1px}tr.sub td{background:var(--ice);font:700 14px Barlow,sans-serif;color:var(--mut);padding:6px 8px}.empty{padding:28px;text-align:center;color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.score{transition:color .4s}.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.hide-s{display:none}.show-s{display:block}nav{margin-left:0}}
+@media(max-width:600px){.brand .bn{font-size:min(19px,calc((100vw - 158px) / 13.6))}.brand .bs{font-size:clamp(12px,3.6vw,15px)}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#etusivu" aria-label="HHL – Hollola Hockey Liiga, etusivulle"><img src="logot/hhl-paa.png" alt="" width="85" height="64"><span>HHL</span><small>Hollola hockey liiga +40v</small></a>
+  <a class="brand" href="#etusivu" aria-label="HHL – Hollola Hockey Liiga +40v, etusivulle"><img src="logot/hhl-paa.png" alt="" width="85" height="64"><span class="hhl">HHL</span><span class="bt"><span class="bn">Hollola Hockey Liiga</span><span class="bs"><span>+40v</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12H178C186 12 190 9 197 2" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></span></span></a>
   <nav id="nav">
     <a href="#etusivu">Etusivu</a><a href="#ottelut">Ottelut</a><a href="#sarjatilanne">Sarjatilanne</a><a href="#porssi">Pörssi</a><a href="#joukkueet">Joukkueet</a><a href="#uutiset">Uutiset</a>
   </nav>
