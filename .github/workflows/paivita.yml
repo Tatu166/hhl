@@ -2,7 +2,18 @@ name: Päivitä tulokset vanhalta sivulta
 
 on:
   schedule:
-    - cron: '*/5 * * * *'   # 5 min välein (GitHub voi viivästyttää ajoa muutamia minuutteja)
+    # Pelikausi 1.9.–30.4. Suomen aikaa (kesä- ja talviaika automaattisesti).
+    # Ma–la klo 20.
+    - cron: '0 20 * 1-4,9-12 1-6'
+      timezone: 'Europe/Helsinki'
+    # Sunnuntaisin klo 16.00–23.00, 5 minuutin välein.
+    - cron: '*/5 16-22 * 1-4,9-12 0'
+      timezone: 'Europe/Helsinki'
+    - cron: '0 23 * 1-4,9-12 0'
+      timezone: 'Europe/Helsinki'
+    # Kesätauko 1.5.–31.8.: maanantaisin klo 20.
+    - cron: '0 20 * 5-8 1'
+      timezone: 'Europe/Helsinki'
   workflow_dispatch: {}      # "Run workflow" -painike: päivitä heti
   push:
     branches: [main]         # sivun tai nimikorjausten muutos julkaistaan heti
