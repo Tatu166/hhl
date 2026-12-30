@@ -36,8 +36,12 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 header{background:var(--blue);color:#fff;border-bottom:6px solid var(--red)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:12px;color:#fff;font:800 44px/1 "Barlow Condensed",sans-serif;letter-spacing:1px}.brand:hover{text-decoration:none}.brand img{height:64px;width:auto;display:block}@media(max-width:600px){.brand{font-size:28px;gap:8px}.brand img{height:44px}}
-.brand:hover{text-decoration:none}.brand .bt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:0 1 auto}.brand .bn{font:800 clamp(20px,3.2vw,34px)/1.05 Montserrat,Barlow,sans-serif;letter-spacing:0;white-space:nowrap}.brand .bs{display:flex;align-items:center;gap:8px;font:800 clamp(16px,2vw,22px)/1 Montserrat,Barlow,sans-serif;letter-spacing:0}.brand .bs svg{flex:1;height:14px;min-width:30px}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font:800 53px/1 "Barlow Condensed",sans-serif;letter-spacing:1px}.brand:hover{text-decoration:none}.brand img{height:77px;width:auto;display:block;flex:none}.brand .hhl{flex:none}
+.brand .bt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:0 1 auto;padding-right:10px}.brand .bn{font:800 clamp(20px,3.2vw,34px)/1.05 Montserrat,Barlow,sans-serif;letter-spacing:0;white-space:nowrap}.brand .bs{display:flex;align-items:center;gap:8px;font:800 clamp(16px,2vw,22px)/1 Montserrat,Barlow,sans-serif;letter-spacing:0}.brand .bs>span:first-child{flex:none}
+/* Mailan varsi joustaa otsikon leveyden mukaan, lapa säilyttää muotonsa. */
+.brand .stick{display:flex;align-items:flex-start;flex:1;min-width:20px;height:3.5px}
+.brand .stick::before{content:"";flex:1;height:3.5px;background:currentColor;border-radius:2px 0 0 2px;margin-right:-1px}
+.brand .stick svg{display:block;width:30px;height:20px;flex:none;margin-top:-15.5px;margin-right:-10px}
 nav{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}header .brand{flex:1 1 100%}nav{margin-left:0}
 nav a{color:#fff;padding:10px 12px;border-radius:8px;font-weight:600;min-height:44px;display:flex;align-items:center}
 nav a:hover{background:rgba(255,255,255,.14);text-decoration:none}nav a.on{background:#fff;color:var(--blue)}
@@ -85,12 +89,20 @@ footer{background:var(--ice);color:var(--mut);font-size:14px}
 .show-s{display:none}.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:5px;background:var(--ice);color:var(--blue);font:700 12px/18px Barlow,sans-serif;vertical-align:1px}tr.sub td{background:var(--ice);font:700 14px Barlow,sans-serif;color:var(--mut);padding:6px 8px}.empty{padding:28px;text-align:center;color:var(--mut)}
 @media(prefers-reduced-motion:no-preference){.score{transition:color .4s}.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.hide-s{display:none}.show-s{display:block}nav{margin-left:0}}
-@media(max-width:600px){.brand .bn{font-size:min(19px,calc((100vw - 158px) / 13.6))}.brand .bs{font-size:clamp(12px,3.6vw,15px)}}
+@media(max-width:600px){
+  .brand{font-size:34px;gap:8px}.brand img{height:53px}
+  .brand .bn{font-size:clamp(15px,4vw,24px);white-space:normal;text-wrap:balance}
+  .brand .bs{font-size:clamp(12px,3.6vw,15px);gap:6px}
+  .brand .bt{padding-right:7.5px}
+  .brand .stick{height:2.625px;min-width:15px}
+  .brand .stick::before{height:2.625px}
+  .brand .stick svg{width:22.5px;height:15px;margin-top:-11.625px;margin-right:-7.5px}
+}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="#etusivu" aria-label="HHL – Hollola Hockey Liiga +40v, etusivulle"><img src="logot/hhl-paa.png" alt="" width="85" height="64"><span class="hhl">HHL</span><span class="bt"><span class="bn">Hollola Hockey Liiga</span><span class="bs"><span>+40v</span><svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12H178C186 12 190 9 197 2" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></span></span></a>
+  <a class="brand" href="#etusivu" aria-label="HHL – Hollola Hockey Liiga +40v, etusivulle"><img src="logot/hhl-paa.png" alt="" width="102" height="77"><span class="hhl">HHL</span><span class="bt"><span class="bn">Hollola Hockey Liiga</span><span class="bs"><span>+40v</span><span class="stick" aria-hidden="true"><svg viewBox="0 0 30 20" focusable="false"><path d="M0 15.5H5C11.5 15.5 14 12 23 2Q26.1 -0.5 28.8 2.3Q31 5 28.2 7.7L19 17Q16 19 10.5 19H0Z" fill="currentColor"/></svg></span></span></span></a>
   <nav id="nav">
     <a href="#etusivu">Etusivu</a><a href="#ottelut">Ottelut</a><a href="#sarjatilanne">Sarjatilanne</a><a href="#porssi">Pörssi</a><a href="#joukkueet">Joukkueet</a><a href="#uutiset">Uutiset</a>
   </nav>
