@@ -36,7 +36,7 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .band{padding:clamp(24px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 header{background:var(--blue);color:#fff;border-bottom:6px solid var(--red)}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:12px max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:12px;color:#fff;font:800 53px/1 "Barlow Condensed",sans-serif;letter-spacing:1px}.brand:hover{text-decoration:none}.brand img{height:77px;width:auto;display:block;flex:none}.brand .hhl{flex:none}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font:800 53px/1 "Barlow Condensed",sans-serif;letter-spacing:1px}.brand:hover{text-decoration:none}.brand img{height:77px;width:auto;display:block;flex:none}.brand .hhl{flex:none;font-size:max(53px,calc(clamp(20px,3.2vw,34px) * 1.35 + clamp(16px,2vw,22px) * 1.28 + 2px))}
 .brand .bt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:0 1 auto;padding-right:10px}.brand .bn{font:800 clamp(20px,3.2vw,34px)/1.05 Montserrat,Barlow,sans-serif;letter-spacing:0;white-space:nowrap}.brand .bs{display:flex;align-items:center;gap:8px;font:800 clamp(16px,2vw,22px)/1 Montserrat,Barlow,sans-serif;letter-spacing:0}.brand .bs>span:first-child{flex:none}
 /* Mailan varsi joustaa otsikon leveyden mukaan, lapa säilyttää muotonsa. */
 .brand .stick{display:flex;align-items:flex-start;flex:1;min-width:20px;height:3.5px}
@@ -68,6 +68,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}
 td.n,th.n{text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}
 .tm{display:flex;align-items:center;gap:10px;font-weight:600}.tm .badge{width:30px;height:30px;font-size:12px}
+.teams-list .tm .badge{width:76px;height:76px;font-size:26px}
 .pts{font-weight:700}.mut{color:var(--mut)}.small{font-size:14px}
 .form{display:flex;gap:3px}.form i{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font:700 12px Barlow,sans-serif;font-style:normal;color:#fff}
 .fV{background:#1f9d55}.fT{background:#8a96a8}.fH{background:var(--red)}
@@ -91,6 +92,7 @@ footer{background:var(--ice);color:var(--mut);font-size:14px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:8px 5px}.hide-s{display:none}.show-s{display:block}nav{margin-left:0}}
 @media(max-width:600px){
   .brand{font-size:34px;gap:8px}.brand img{height:53px}
+  .brand .hhl{font-size:calc(clamp(15px,4vw,24px) * 1.35 + clamp(12px,3.6vw,15px) * 1.28 + 2px)}
   .brand .bn{font-size:clamp(15px,4vw,24px);white-space:normal;text-wrap:balance}
   .brand .bs{font-size:clamp(12px,3.6vw,15px);gap:6px}
   .brand .bt{padding-right:7.5px}
@@ -115,6 +117,8 @@ footer{background:var(--ice);color:var(--mut);font-size:14px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slug=t=>String(t).toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/å/g,'a').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+// Näyttönimi korjataan muuttamatta tulospalvelun joukkueavaimia.
+const teamText=t=>esc(String(t??'').replace(/\bYLAKIWA\b/gi,'YLÄKIWA'));
 let D=null;
 
 /* ---------- Data ---------- */
@@ -154,7 +158,7 @@ function badge(t,big){const l=(window.HHL_LOGOS||{})[slug(t)];
   const st=(window.HHL_COLORS||{})[slug(t)];
   const css=st?`--c:${st[0]};color:${st[1]};box-shadow:inset 0 0 0 3px ${st[2]||st[1]}`:`--c:${color(t)}`;
   return `<span class="badge${big?' big':''}" style="${css}" aria-hidden="true">${esc(initials(t))}</span>`}
-function team(t){return `<a class="tm" href="#joukkue-${esc(slug(t))}">${badge(t)}<span>${esc(t)}</span></a>`}
+function team(t){return `<a class="tm" href="#joukkue-${esc(slug(t))}">${badge(t)}<span>${teamText(t)}</span></a>`}
 const WD=['Su','Ma','Ti','Ke','To','Pe','La'];
 function pdate(m,long){if(!m.date)return'';const[y,mo,da]=m.date.split('-').map(Number);const d=new Date(y,mo-1,da);
   return (long?['sunnuntai','maanantai','tiistai','keskiviikko','torstai','perjantai','lauantai'][d.getDay()]+' ':WD[d.getDay()]+' ')+da+'.'+mo+'.'+(long?y:'')}
@@ -163,16 +167,16 @@ function mrow(m){
   const res=m.played?`${m.homeGoals}–${m.awayGoals}`:esc(m.time||'–');
   const hw=m.played&&m.homeGoals>m.awayGoals,aw=m.played&&m.awayGoals>m.homeGoals;
   return `<a class="row" href="#ottelu-${esc(m.id)}"><span class="when">${esc(pdate(m))}${m.played?'<br>'+esc(m.time||''):''}</span>
-  <span class="h">${hw?'<b class="win">':''}${esc(m.home)}${hw?'</b>':''}</span><span class="res">${res}</span><span>${aw?'<b class="win">':''}${esc(m.away)}${aw?'</b>':''}</span></a>`}
-function formChips(t,n=5){return `<span class="form">${(D.form[t]||[]).slice(-n).map(f=>`<i class="f${f.r}" title="${esc(f.m.home+' '+f.m.homeGoals+'–'+f.m.awayGoals+' '+f.m.away)}">${f.r}</i>`).join('')}</span>`}
+  <span class="h">${hw?'<b class="win">':''}${teamText(m.home)}${hw?'</b>':''}</span><span class="res">${res}</span><span>${aw?'<b class="win">':''}${teamText(m.away)}${aw?'</b>':''}</span></a>`}
+function formChips(t,n=5){return `<span class="form">${(D.form[t]||[]).slice(-n).map(f=>`<i class="f${f.r}" title="${teamText(f.m.home+' '+f.m.homeGoals+'–'+f.m.awayGoals+' '+f.m.away)}">${f.r}</i>`).join('')}</span>`}
 
 /* ---------- Näkymät ---------- */
 function vHome(){
   const played=D.matches.filter(m=>m.played),up=D.matches.filter(m=>!m.played&&m.date>=today());
   const lastDate=played.length?played[played.length-1].date:null,last=played.filter(m=>m.date===lastDate);
   const nextDate=up.length?up[0].date:null,next=up.filter(m=>m.date===nextDate);
-  const game=m=>`<a class="game" href="#ottelu-${esc(m.id)}"><span class="t">${badge(m.home)}${esc(m.home)}</span>
-    <span class="score${m.played?'':' dim'}">${m.played?`${m.homeGoals}–${m.awayGoals}`:esc(m.time||'')}</span><span class="t">${badge(m.away)}${esc(m.away)}</span></a>`;
+  const game=m=>`<a class="game" href="#ottelu-${esc(m.id)}"><span class="t">${badge(m.home)}${teamText(m.home)}</span>
+    <span class="score${m.played?'':' dim'}">${m.played?`${m.homeGoals}–${m.awayGoals}`:esc(m.time||'')}</span><span class="t">${badge(m.away)}${teamText(m.away)}</span></a>`;
   const top=D.players.slice().sort((a,b)=>b.pts-a.pts||b.g-a.g).slice(0,8);
   return `<section class="band"><div class="wrap">
    <div class="board"><div class="top"><b>${last.length?'Viimeisimmät tulokset':'Kausi alkaa'}</b><span>${last.length?esc(pdate(last[0],true))+' · kierros '+esc(last[0].round):''}</span></div>
@@ -183,7 +187,7 @@ function vHome(){
    <div><h2>Sarjatilanne</h2>${standings(true)}<p class="small"><a href="#sarjatilanne">Koko sarjataulukko →</a></p>
     ${D.news&&D.news.length?`<h2 style="margin-top:28px">Uutiset</h2><div class="card news">${newsList(D.news.slice(0,2))}</div><p class="small"><a href="#uutiset">Kaikki uutiset →</a></p>`:''}</div>
    <div><h2>Pistepörssi</h2><div class="card"><table><thead><tr><th>Pelaaja</th><th class="n">M</th><th class="n">S</th><th class="n">P</th></tr></thead><tbody>
-    ${top.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="mut small">${esc(p.team)}</span></td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td></tr>`).join('')}
+    ${top.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="mut small">${teamText(p.team)}</span></td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td></tr>`).join('')}
     </tbody></table></div><p class="small"><a href="#porssi">Koko pörssi →</a></p>
    </div></div></section>`}
 
@@ -193,8 +197,7 @@ function standings(compact){
    <td class="n">${s.diff>0?'+':''}${s.diff}</td><td class="n pts">${s.points}</td>${compact?'':`<td class="hide-s">${formChips(s.team)}</td>`}</tr>`).join('');
   return `<div class="card scroll"><table><thead><tr><th class="n">#</th><th>Joukkue</th><th class="n">O</th>
    ${compact?'':'<th class="n hide-s">V</th><th class="n hide-s">T</th><th class="n hide-s">H</th><th class="n">Maalit</th>'}<th class="n">+/−</th><th class="n">P</th>${compact?'':'<th class="hide-s">Viime ottelut</th>'}</tr></thead><tbody>${rows}</tbody></table></div>`}
-function vStandings(){return `<section class="band"><div class="wrap"><h1 style="margin-bottom:18px">Sarjatilanne</h1>${standings(false)}
-  <p class="small mut">O = ottelut, V = voitot, T = tasapelit, H = häviöt, P = pisteet. Viime ottelut: vihreä voitto, harmaa tasapeli, punainen häviö.</p></div></section>`}
+function vStandings(){return `<section class="band"><div class="wrap"><h1 style="margin-bottom:18px">Sarjatilanne</h1>${standings(false)}</div></section>`}
 
 let mf={team:'',show:'kaikki'};
 function vMatches(){
@@ -203,7 +206,7 @@ function vMatches(){
   let html='',r=null;for(const m of ms){if(m.round!==r){r=m.round;html+=`<div class="rhead">Kierros ${esc(r??'')} · ${esc(pdate(m,true))}</div>`}html+=mrow(m)}
   return `<section class="band"><div class="wrap"><h1 style="margin-bottom:18px">Otteluohjelma ja tulokset</h1>
   <div class="tools" role="group" aria-label="Rajaa otteluita">${['kaikki','pelatut','tulevat'].map(k=>`<button data-show="${k}" aria-pressed="${mf.show===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}
-  <select id="mteam" aria-label="Joukkue"><option value="">Kaikki joukkueet</option>${D.teams.map(t=>`<option ${t===mf.team?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <select id="mteam" aria-label="Joukkue"><option value="">Kaikki joukkueet</option>${D.teams.map(t=>`<option value="${esc(t)}" ${t===mf.team?'selected':''}>${teamText(t)}</option>`).join('')}</select></div>
   <div class="list">${html||'<div class="empty">Ei otteluita valinnalla.</div>'}</div></div></section>`}
 
 let pf={sort:'pts',team:'',q:''};
@@ -214,15 +217,15 @@ function vScorers(){
   const key=p=>pf.sort==='pts'?p.pts:p[pf.sort];const rk=ps.map((p,i)=>i&&key(ps[i-1])===key(p)?null:i+1);for(let i=1;i<rk.length;i++)if(rk[i]==null)rk[i]=rk[i-1];
   return `<section class="band"><div class="wrap"><h1 style="margin-bottom:18px">Pörssi</h1>
   <div class="tools">${Object.keys(PS).map(k=>`<button data-sort="${k}" aria-pressed="${pf.sort===k}">${PS[k][0]}</button>`).join('')}
-  <select id="pteam" aria-label="Joukkue"><option value="">Kaikki joukkueet</option>${D.teams.map(t=>`<option ${t===pf.team?'selected':''}>${esc(t)}</option>`).join('')}</select>
+  <select id="pteam" aria-label="Joukkue"><option value="">Kaikki joukkueet</option>${D.teams.map(t=>`<option value="${esc(t)}" ${t===pf.team?'selected':''}>${teamText(t)}</option>`).join('')}</select>
   <input id="pq" type="search" placeholder="Hae pelaajaa" value="${esc(pf.q)}" aria-label="Hae pelaajaa"></div>
   <div class="card scroll"><table><thead><tr><th class="n">#</th><th>Pelaaja</th><th class="hide-s">Joukkue</th><th class="n">M</th><th class="n">S</th><th class="n">P</th><th class="n">J</th></tr></thead><tbody>
-  ${ps.map((p,i)=>`<tr><td class="n mut">${i&&rk[i]===rk[i-1]?'':rk[i]}</td><td><b>${esc(p.name)}</b> <span class="mut small">#${esc(p.number)}</span><div class="mut small show-s">${esc(p.team)}</div></td>
-   <td class="hide-s"><a href="#joukkue-${esc(slug(p.team))}">${esc(p.team)}</a></td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td><td class="n">${p.pim}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Ei pelaajia.</td></tr>'}
+  ${ps.map((p,i)=>`<tr><td class="n mut">${i&&rk[i]===rk[i-1]?'':rk[i]}</td><td><b>${esc(p.name)}</b> <span class="mut small">#${esc(p.number)}</span><div class="mut small show-s">${teamText(p.team)}</div></td>
+   <td class="hide-s"><a href="#joukkue-${esc(slug(p.team))}">${teamText(p.team)}</a></td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td><td class="n">${p.pim}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Ei pelaajia.</td></tr>'}
   </tbody></table></div><p class="small mut">M = maalit, S = syötöt, P = pisteet, J = jäähyminuutit.</p></div></section>`}
 
 function vTeams(){return `<section class="band"><div class="wrap"><h1 style="margin-bottom:18px">Joukkueet</h1>
-  <div class="games">${D.teams.map(t=>{const s=D.standings.find(x=>x.team===t)||{};return `<a class="card tm" style="padding:18px;color:var(--ink)" href="#joukkue-${esc(slug(t))}">${badge(t,true)}<span><span class="cond" style="font-size:26px;display:block">${esc(t)}</span><span class="mut small">${s.rank?esc(s.rank)+'. sija · '+esc(s.points)+' p':''}</span></span></a>`}).join('')}</div></div></section>`}
+  <div class="games teams-list">${D.teams.map(t=>{const s=D.standings.find(x=>x.team===t)||{};return `<a class="card tm" style="padding:18px;color:var(--ink)" href="#joukkue-${esc(slug(t))}">${badge(t,true)}<span><span class="cond" style="font-size:26px;display:block">${teamText(t)}</span><span class="mut small">${s.rank?esc(s.rank)+'. sija · '+esc(s.points)+' p':''}</span></span></a>`}).join('')}</div></div></section>`}
 
 const ROLE={MV:'Maalivahti',P:'Puolustaja',H:'Hyökkääjä',C:'Kapteeni',A:'Varakapteeni',GM:'GM',TJ:'Joukkueenjohtaja'};
 const nkey=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
@@ -239,7 +242,7 @@ function vTeam(sl){
   const tag=r=>r&&r!=='MV'?` <span class="tag" title="${esc(ROLE[r]||r)}">${esc(r)}</span>`:'';
   const prow=p=>`<tr><td class="n mut">${esc(p.number)}</td><td><b>${esc(p.name)}</b>${tag(p.role)}</td><td class="n">${p.g}</td><td class="n">${p.a}</td><td class="n pts">${p.pts}</td><td class="n">${p.pim}</td></tr>`;
   const sub=txt=>`<tr class="sub"><td colspan="6">${txt}</td></tr>`;
-  return `<section class="band ice"><div class="wrap"><div class="hero-team">${badge(t,true)}<div><h1>${esc(t)}</h1><div class="mut">${s.rank?esc(s.rank)+'. sija · ':''}${all.length} pelaajaa</div></div></div>
+  return `<section class="band ice"><div class="wrap"><div class="hero-team">${badge(t,true)}<div><h1>${teamText(t)}</h1><div class="mut">${s.rank?esc(s.rank)+'. sija · ':''}${all.length} pelaajaa</div></div></div>
   <div class="kpis">${[['Pisteet',s.points],['Ottelut',s.gp],['Voitot',s.w],['Tasapelit',s.t],['Häviöt',s.l],['Maalit',s.gf!=null?s.gf+'–'+s.ga:'']].map(k=>`<div class="kpi"><span class="small mut">${k[0]}</span><b>${esc(k[1]??'–')}</b></div>`).join('')}</div>
   <p>${formChips(t,10)}</p></div></section>
   <section class="band"><div class="wrap grid2"><div><h2>Pelaajat</h2><div class="card scroll"><table><thead><tr><th class="n">#</th><th>Pelaaja</th><th class="n">M</th><th class="n">S</th><th class="n">P</th><th class="n">J</th></tr></thead><tbody>
@@ -254,13 +257,13 @@ function vMatch(id){
    return `<table><thead><tr><th>Pelaaja</th><th class="n">M</th><th class="n">S</th><th class="n">J</th></tr></thead><tbody>${rows.map(r=>`<tr><td><span class="mut small">${r[0]?'#'+esc(r[0]):''}</span> ${esc(r[1])}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}</tbody></table>`};
   const info=[m.place&&'Paikka: '+m.place,m.referee&&'Päätuomari: '+m.referee,m.linesman&&'Linjatuomari: '+m.linesman,m.note].filter(Boolean);
   return `<section class="band"><div class="wrap"><p class="mut">Kierros ${esc(m.round??'')} · ${esc(pdate(m,true))} klo ${esc(m.time||'')}</p>
-  <div class="board"><div class="games" style="grid-template-columns:1fr"><div class="game" style="background:transparent"><a class="t" style="color:#fff" href="#joukkue-${esc(slug(m.home))}">${badge(m.home,true)}<span class="cond" style="font-size:24px">${esc(m.home)}</span></a>
+  <div class="board"><div class="games" style="grid-template-columns:1fr"><div class="game" style="background:transparent"><a class="t" style="color:#fff" href="#joukkue-${esc(slug(m.home))}">${badge(m.home,true)}<span class="cond" style="font-size:24px">${teamText(m.home)}</span></a>
   <span class="score${m.played?'':' dim'}">${m.played?`${m.homeGoals}–${m.awayGoals}`:'Tulossa'}</span>
-  <a class="t" style="color:#fff" href="#joukkue-${esc(slug(m.away))}">${badge(m.away,true)}<span class="cond" style="font-size:24px">${esc(m.away)}</span></a></div></div></div>
-  ${info.length?`<p class="mut small">${info.map(esc).join(' · ')}</p>`:''}</div></section>
-  ${m.played?`<section class="band ice"><div class="wrap grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div><h2>${esc(m.home)}</h2><div class="card">${st('home')}</div></div><div><h2>${esc(m.away)}</h2><div class="card">${st('away')}</div></div></div></section>`:''}`}
+  <a class="t" style="color:#fff" href="#joukkue-${esc(slug(m.away))}">${badge(m.away,true)}<span class="cond" style="font-size:24px">${teamText(m.away)}</span></a></div></div></div>
+  ${info.length?`<p class="mut small">${info.map(teamText).join(' · ')}</p>`:''}</div></section>
+  ${m.played?`<section class="band ice"><div class="wrap grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div><h2>${teamText(m.home)}</h2><div class="card">${st('home')}</div></div><div><h2>${teamText(m.away)}</h2><div class="card">${st('away')}</div></div></div></section>`:''}`}
 
-function newsList(ns){return ns.map(n=>`<article><span class="mut small">${esc(n.date?n.date.split('-').reverse().map(Number).join('.'):'')}</span><h3>${esc(n.title)}</h3>${(n.body||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</article>`).join('')}
+function newsList(ns){return ns.map(n=>`<article><span class="mut small">${esc(n.date?n.date.split('-').reverse().map(Number).join('.'):'')}</span><h3>${teamText(n.title)}</h3>${(n.body||[]).map(p=>`<p>${teamText(p)}</p>`).join('')}</article>`).join('')}
 function vNews(){return `<section class="band"><div class="wrap" style="max-width:760px"><h1 style="margin-bottom:10px">Uutiset</h1><div class="news">${newsList(D.news||[])||'<div class="empty">Ei uutisia.</div>'}</div></div></section>`}
 function vNotFound(){return `<section class="band"><div class="wrap empty">Sivua ei löytynyt. <a href="#etusivu">Etusivulle</a></div></section>`}
 
